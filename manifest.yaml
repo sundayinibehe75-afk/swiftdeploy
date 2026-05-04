@@ -1,0 +1,20 @@
+network:
+  driver_type: bridge
+  name: swiftdeploy-net
+nginx:
+  contact: ops@swiftdeploy.local
+  image: nginx:latest
+  port: 8080
+  proxy_timeout: 30
+services:
+  app:
+    image: swift-deploy-1-node:latest
+    mode: stable
+    port: 3000
+    resources:
+      cpu: '0.5'
+      memory: 256m
+    restart_policy: unless-stopped
+    version: 1.0.0
+volumes:
+  logs: app-logs
