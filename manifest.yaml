@@ -6,10 +6,14 @@ nginx:
   image: nginx:latest
   port: 8080
   proxy_timeout: 30
+opa:
+  image: openpolicyagent/opa:latest
+  policies_dir: policies
+  port: 8181
 services:
   app:
     image: swift-deploy-1-node:latest
-    mode: stable
+    mode: canary
     port: 3000
     resources:
       cpu: '0.5'

@@ -1,6 +1,9 @@
 networks:
   {{ network_name }}:
     driver: {{ network_driver }}
+  opa-internal:
+    driver: bridge
+    internal: true
 
 volumes:
   {{ logs_volume }}:
@@ -50,3 +53,31 @@ services:
         limits:
           cpus: "0.3"
           memory: 128m
+
+  opa:
+    image: openpolicyagent/opa:latest
+    command:
+      - "run"
+      - "--server"
+      - "--addr=0.0.0.0:8181"
+      - "--log-level=info"
+      - "/policies"
+    volumes:
+      - {{ policies_dir }}:/policies:ro
+    ports:
+      - "127.0.0.1:8181:8181"
+    networks:
+      - opa-internal
+      - {{ network_name }}
+    restart: {{ restart_policy }}
+    deploy:
+      resources:
+        limits:
+          cpus: "0.2"
+          memory: 64m
+    healthcheck:
+      test: ["CMD", "/opa", "eval", "--data", "/policies", "data"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
